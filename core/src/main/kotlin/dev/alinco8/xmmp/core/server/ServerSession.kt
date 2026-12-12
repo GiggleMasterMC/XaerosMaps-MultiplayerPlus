@@ -121,12 +121,11 @@ class ServerSession(
         playerStates[playerId] ?: error("Player state not found for player ${playerId}")
 
     private fun getRegionStore(dimension: ResourceId, layer: SyncLayer): ServerRegionStore {
-        val dimensionDir = worldDataDir
-            .resolve("world_map")
-            .resolve(dimension.namespace)
-            .resolve(dimension.path)
-
         return regionStores.computeIfAbsent(dimension to layer) {
+            val dimensionDir = worldDataDir
+                .resolve("world_map")
+                .resolve(dimension.namespace)
+                .resolve(dimension.path)
             ServerRegionStore(pool, layer.dirName(dimensionDir), payloadCache)
         }
     }

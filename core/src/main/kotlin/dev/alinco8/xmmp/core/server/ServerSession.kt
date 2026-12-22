@@ -66,7 +66,8 @@ class ServerSession(
     private val scope = CoroutineScope(dispatcher + rootJob)
     private val downloadBudget = ServerDownloadBudget(performance)
     private var lastSyncReport = System.nanoTime()
-    private val syncReportInterval = performance.syncReportIntervalSeconds.seconds.inWholeNanoseconds
+    private val syncReportInterval =
+        if (LOGGER.isDebugEnabled) performance.syncReportIntervalSeconds.seconds.inWholeNanoseconds else 0L
     private val nearbyRegionsByDimension = HashMap<ResourceId, Map<RegionKey, Double>>()
 
     private val playerStates = ConcurrentHashMap<UUID, PlayerState>()
@@ -141,15 +142,17 @@ class ServerSession(
         nearbyRegionsByDimension.clear()
         downloadBudget.drain()
         dispatcher.pump()
+        if (syncReportInterval == 0L) return
+
         val now = System.nanoTime()
-        if (syncReportInterval > 0 && now - lastSyncReport >= syncReportInterval) {
+        if (now - lastSyncReport >= syncReportInterval) {
             val intervalMillis = (now - lastSyncReport) / 1_000_000
             lastSyncReport = now
             playerStates.forEach { (id, state) ->
                 val queued = state.outbound.size()
                 if (state.downloadChunksSent > 0 || state.downloadChunksAcked > 0 || queued > 0 ||
                     state.downloadSentInFlight > 0 || state.telemetry.download.hasActivity) {
-                    LOGGER.info(
+                    LOGGER.debug(
                         "XMMP download player={} interval_ms={} chunks={} acked={} payload_KiB={} queued={} awaiting_ack={} player_KiB_s={} global_KiB_s={} tps={} mspt={} {}",
                         id, intervalMillis, state.downloadChunksSent, state.downloadChunksAcked,
                         state.downloadPayloadBytesSent / 1024, queued, state.downloadSentInFlight,
@@ -159,7 +162,7 @@ class ServerSession(
                     )
                 }
                 state.telemetry.upload.drainReport()?.let { report ->
-                    LOGGER.info("XMMP upload player={} interval_ms={} {}", id, intervalMillis, report)
+                    LOGGER.debug("XMMP upload player={} interval_ms={} {}", id, intervalMillis, report)
                 }
                 state.downloadChunksSent = 0
                 state.downloadChunksAcked = 0

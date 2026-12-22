@@ -62,7 +62,7 @@ internal class UnifiedSurfaceImport(
             added += count
             rejected += rejectedHere
             if (sources.size == 1 || count > 0 || rejectedHere > 0)
-                LOGGER.info("XMMP Unified import region {}: added={}, rejected={}", key, count, rejectedHere)
+                LOGGER.debug("XMMP Unified import region {}: added={}, rejected={}", key, count, rejectedHere)
             if (count > 0) publish(key, inserted)
             delay(2.seconds)
         }

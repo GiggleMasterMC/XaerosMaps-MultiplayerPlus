@@ -30,7 +30,7 @@ data class ServerConfig(
         val regionCacheMiB: Int = 8,
         @TomlComments("Maximum number of cached map payloads (0-65536, 0 disables the cache).")
         val regionCacheEntries: Int = 2048,
-        @TomlComments("Interval in seconds for map sync summaries in the server log (0 disables them).")
+        @TomlComments("Seconds between per-player sync reports at DEBUG level for xmmp (0 disables reports)")
         val syncReportIntervalSeconds: Int = 30,
         @TomlComments("Allow the Unified surface import when the world contains an explicit import request.")
         val enableUnifiedSurfaceImport: Boolean = true,
